@@ -24,7 +24,7 @@ public class CommandProcessor {
 
     private static final String TAG = "CommandProcessor";
 
-    
+    private static final String DEEPSEEK_API_KEY = "";
     private static final String DEEPSEEK_ENDPOINT =
             "https://api.deepseek.com/v1/chat/completions";
 
