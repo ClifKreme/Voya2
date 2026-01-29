@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Existing app theme -->
+    <style name="Theme.Voya2" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <!-- your app styles -->
+    </style>
+
+    <!-- 🔹 Transparent activity theme -->
+    <style name="TransparentTheme" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:backgroundDimEnabled">false</item>
+    </style>
+
+</resources>
