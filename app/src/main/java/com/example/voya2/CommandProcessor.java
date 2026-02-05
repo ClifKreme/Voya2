@@ -114,6 +114,8 @@ public class CommandProcessor {
                             "or describe what's in front of you.",
                     languageCode
             );
+            memory.addTurn(command, response);
+            return response;
         }
 
         // ---------- ONLINE (DEEPSEEK) WITH MEMORY ----------
