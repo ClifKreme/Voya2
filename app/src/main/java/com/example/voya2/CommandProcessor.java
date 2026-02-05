@@ -100,7 +100,9 @@ public class CommandProcessor {
         // Time
         if (lowerCommand.matches(".*(time|oras|takna).*")) {
             String time = new SimpleDateFormat("h:mm a", Locale.getDefault()).format(new Date());
-            return localize("The time is ", languageCode) + time;
+            String response = localize("The time is ", languageCode) + time;
+            memory.addTurn(command, response);
+            return response;
         }
 
         // Date
