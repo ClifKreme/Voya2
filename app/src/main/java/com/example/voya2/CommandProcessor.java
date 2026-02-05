@@ -41,6 +41,58 @@ public class CommandProcessor {
 
         String lowerCommand = command.toLowerCase().trim();
 
+        ConversationMemory memory = ConversationMemory.getInstance();
+
+        // ---------- MEMORY COMMANDS ----------
+
+        // Repeat last response
+        if (lowerCommand.matches(".*(repeat|ulit|balik|paminawa|uliton).*")) {
+            String lastResponse = memory.getLastResponse();
+            if (lastResponse != null && !lastResponse.isEmpty()) {
+                return lastResponse;
+            } else {
+                return localize("I don't have anything to repeat yet.", languageCode);
+            }
+        }
+
+        // Clear conversation
+        if (lowerCommand.matches(".*(forget|clear|kalimot|limuton|kalimutan).*")) {
+            memory.clearMemory();
+            return localize("Okay, I've cleared our conversation.", languageCode);
+        }
+
+        // What did I say / ask
+        if (lowerCommand.matches(".*(what did i say|what did i ask|ano ang ginhambal ko|unsa akong gisulti).*")) {
+            String lastInput = memory.getLastUserInput();
+            if (lastInput != null && !lastInput.isEmpty()) {
+                return localize("You said: ", languageCode) + lastInput;
+            } else {
+                return localize("I don't remember what you said.", languageCode);
+            }
+        }
+
+        // ---------- OPTION SELECTION ----------
+
+        ConversationMemory.OptionState options = memory.getCurrentOptions();
+        if (options != null && !options.isExpired()) {
+            // Check if user is selecting an option
+            String selectedOption = matchOption(lowerCommand, options.options, languageCode);
+            if (selectedOption != null) {
+                memory.clearOptions();
+
+                // Process the selected option
+                String response = processOptionSelection(
+                        context,
+                        selectedOption,
+                        options.context,
+                        languageCode
+                );
+
+                memory.addTurn(command, response);
+                return response;
+            }
+        }
+
         // ---------- EXPANDED OFFLINE COMMANDS ----------
 
         // Time
