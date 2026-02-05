@@ -142,8 +142,12 @@ public class CommandProcessor {
     // =======================
     // DEEPSEEK CALL
     // =======================
-    private static String callDeepSeekAPI(String question, String languageCode) {
-        Log.d(TAG, "Calling DeepSeek API");
+    private static String callDeepSeekAPI(
+            String question,
+            String languageCode,
+            ConversationMemory memory
+    ) {
+        Log.d(TAG, "Calling DeepSeek API with conversation context");
 
         try {
             OkHttpClient client = new OkHttpClient.Builder()
