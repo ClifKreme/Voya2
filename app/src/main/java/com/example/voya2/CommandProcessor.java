@@ -156,9 +156,9 @@ public class CommandProcessor {
 
         // Help - WITH OPTIONS EXAMPLE
         if (lowerCommand.matches(".*(help|tulong|tabang).*")) {
-            return localize(
-                    "I can tell you the time, date, or describe what's in front of you. " +
-                            "Just say my name and ask!",
+            String helpText = localize(
+                    "I can help with: time and date, describe what's in front of you, " +
+                            "answer questions, or have a conversation. What would you like?",
                     languageCode
             );
 
