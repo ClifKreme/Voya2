@@ -116,7 +116,9 @@ public class CommandProcessor {
         // Day of week
         if (lowerCommand.matches(".*(day|adlaw|araw).*")) {
             String day = new SimpleDateFormat("EEEE", Locale.getDefault()).format(new Date());
-            return localize("Today is ", languageCode) + day;
+            String response = localize("Today is ", languageCode) + day;
+            memory.addTurn(command, response);
+            return response;
         }
 
         // Camera/Vision commands
