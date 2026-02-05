@@ -116,8 +116,74 @@ public class CommandProcessor {
             );
         }
 
-        // ---------- ONLINE (DEEPSEEK) ----------
-        return callDeepSeekAPI(lowerCommand, languageCode);
+        // ---------- ONLINE (DEEPSEEK) WITH MEMORY ----------
+        String response = callDeepSeekAPI(lowerCommand, languageCode, memory);
+        memory.addTurn(command, response);
+        return response;
+    }
+
+    // =======================
+    // OPTION MATCHING
+    // =======================
+
+    private static String matchOption(String input, List<String> options, String lang) {
+        // Try exact match first
+        for (String option : options) {
+            if (input.equalsIgnoreCase(option.toLowerCase())) {
+                return option;
+            }
+        }
+
+        // Try number selection (first, second, third, etc.)
+        if (input.matches(".*(first|una|primero).*") && options.size() >= 1) {
+            return options.get(0);
+        }
+        if (input.matches(".*(second|ikaduha|pangalawa).*") && options.size() >= 2) {
+            return options.get(1);
+        }
+        if (input.matches(".*(third|ikatulo|pangatlo).*") && options.size() >= 3) {
+            return options.get(2);
+        }
+        if (input.matches(".*(fourth|ikaapat).*") && options.size() >= 4) {
+            return options.get(3);
+        }
+
+        // Try partial match
+        for (String option : options) {
+            String[] optionWords = option.toLowerCase().split("\\s+");
+            for (String word : optionWords) {
+                if (word.length() > 3 && input.contains(word)) {
+                    return option;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private static String processOptionSelection(
+            Context context,
+            String selection,
+            String optionContext,
+            String lang
+    ) {
+        // Handle different option contexts
+        if ("help_menu".equals(optionContext)) {
+            if (selection.contains("time")) {
+                String time = new SimpleDateFormat("h:mm a", Locale.getDefault()).format(new Date());
+                return localize("The time is ", lang) + time;
+            } else if (selection.contains("date")) {
+                String date = new SimpleDateFormat("EEEE, MMMM d, yyyy", Locale.getDefault()).format(new Date());
+                return localize("Today is ", lang) + date;
+            } else if (selection.contains("Look") || selection.contains("something")) {
+                return "__OPEN_CAMERA__";
+            } else if (selection.contains("chat")) {
+                return localize("Great! What would you like to talk about?", lang);
+            }
+        }
+
+        // Default response
+        return localize("Okay, you selected: ", lang) + selection;
     }
 
     // =======================
