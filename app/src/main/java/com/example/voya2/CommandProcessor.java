@@ -103,7 +103,9 @@ public class CommandProcessor {
         // Weather (requires internet)
         if (lowerCommand.matches(".*(weather|panahon|tiempo).*")) {
             if (!isNetworkAvailable(context)) {
-                return localize("I need internet to check the weather.", languageCode);
+                String response = localize("I need internet to check the weather.", languageCode);
+                memory.addTurn(command, response);
+                return response;
             }
         }
 
