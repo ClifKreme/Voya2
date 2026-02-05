@@ -154,7 +154,7 @@ public class CommandProcessor {
             return response;
         }
 
-        // Help
+        // Help - WITH OPTIONS EXAMPLE
         if (lowerCommand.matches(".*(help|tulong|tabang).*")) {
             return localize(
                     "I can tell you the time, date, or describe what's in front of you. " +
