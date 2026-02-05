@@ -108,7 +108,9 @@ public class CommandProcessor {
         // Date
         if (lowerCommand.matches(".*(date|petsa|adlaw).*")) {
             String date = new SimpleDateFormat("EEEE, MMMM d, yyyy", Locale.getDefault()).format(new Date());
-            return localize("Today is ", languageCode) + date;
+            String response = localize("Today is ", languageCode) + date;
+            memory.addTurn(command, response);
+            return response;
         }
 
         // Day of week
