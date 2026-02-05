@@ -128,7 +128,9 @@ public class CommandProcessor {
 
         // Greetings
         if (lowerCommand.matches(".*(hello|hi|hey|kumusta|kamusta).*")) {
-            return getRandomGreeting(languageCode);
+            String response = getRandomGreeting(languageCode);
+            memory.addTurn(command, response);
+            return response;
         }
 
         // How are you
