@@ -349,17 +349,7 @@ public class CommandProcessor {
 
             String jsonBody = "{"
                     + "\"model\": \"deepseek-chat\","
-                    + "\"messages\": ["
-                    + " {\"role\": \"system\", \"content\": \""
-                    + "You are Voya, a Philippine voice assistant. "
-                    + "The user is speaking in " + languageName + ". "
-                    + "Respond ONLY in " + languageName + ". "
-                    + "Do NOT translate. Do NOT switch languages. "
-                    + "Use natural everyday words native speakers use. "
-                    + "Keep answers short (1–2 sentences). "
-                    + "Plain text only.\"},"
-                    + " {\"role\": \"user\", \"content\": \"" + escapeJson(question) + "\"}"
-                    + "],"
+                    + "\"messages\": " + messagesJson.toString() + ","
                     + "\"max_tokens\": 180,"
                     + "\"temperature\": 0.6"
                     + "}";
