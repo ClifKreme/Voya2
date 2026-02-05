@@ -435,6 +435,14 @@ public class CommandProcessor {
                     return "Ako si Voya, ang imo Philippine voice assistant.";
                 if (english.contains("I need internet"))
                     return "Kinahanglan ko sang internet para sa ina.";
+                if (english.contains("don't have anything to repeat"))
+                    return "Wala ko sang mapaminaw ulit.";
+                if (english.contains("cleared our conversation"))
+                    return "Okay, nakalimtan ko na ang aton hambal-hambal.";
+                if (english.contains("You said"))
+                    return "Ginhambal mo: ";
+                if (english.contains("What would you like"))
+                    return "Ano ang gusto mo?";
                 break;
 
             case "ceb-PH":
