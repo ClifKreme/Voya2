@@ -142,7 +142,9 @@ public class CommandProcessor {
 
         // Thank you
         if (lowerCommand.matches(".*(thank you|thanks|salamat).*")) {
-            return localize("You're welcome!", languageCode);
+            String response = localize("You're welcome!", languageCode);
+            memory.addTurn(command, response);
+            return response;
         }
 
         // Name
