@@ -93,6 +93,19 @@ public class CommandProcessor {
                             "Just say my name and ask!",
                     languageCode
             );
+
+            // Set options for user to choose
+            List<String> helpOptions = Arrays.asList(
+                    "Tell me the time",
+                    "What's the date",
+                    "Look at something",
+                    "Just chat"
+            );
+
+            memory.setOptions("help_menu", helpOptions);
+            memory.addTurn(command, helpText);
+
+            return helpText;
         }
 
         // Battery (placeholder)
