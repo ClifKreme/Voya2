@@ -109,7 +109,7 @@ public class CommandProcessor {
 
         // ---------- CHECK INTERNET FOR AI ----------
         if (!isNetworkAvailable(context)) {
-            return localize(
+            String response = localize(
                     "I'm offline right now. I can still tell you the time, date, " +
                             "or describe what's in front of you.",
                     languageCode
