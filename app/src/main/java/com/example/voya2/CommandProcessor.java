@@ -135,7 +135,9 @@ public class CommandProcessor {
 
         // How are you
         if (lowerCommand.matches(".*(how are you|kamusta ka|kumusta ka).*")) {
-            return localize("I'm doing well, thank you for asking!", languageCode);
+            String response = localize("I'm doing well, thank you for asking!", languageCode);
+            memory.addTurn(command, response);
+            return response;
         }
 
         // Thank you
