@@ -140,7 +140,7 @@ public class CommandProcessor {
     }
 
     // =======================
-    // DEEPSEEK CALL
+    // DEEPSEEK CALL WITH MEMORY
     // =======================
     private static String callDeepSeekAPI(
             String question,
