@@ -487,6 +487,14 @@ public class CommandProcessor {
                     return "Ako si Voya, ang iyong Philippine voice assistant.";
                 if (english.contains("I need internet"))
                     return "Kailangan ko ng internet para diyan.";
+                if (english.contains("don't have anything to repeat"))
+                    return "Wala pa akong maiuulit.";
+                if (english.contains("cleared our conversation"))
+                    return "Okay, nakalimutan ko na ang ating pag-uusap.";
+                if (english.contains("You said"))
+                    return "Sinabi mo: ";
+                if (english.contains("What would you like"))
+                    return "Ano ang gusto mo?";
                 break;
         }
         return english;
