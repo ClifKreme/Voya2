@@ -97,7 +97,9 @@ public class CommandProcessor {
 
         // Battery (placeholder - would need actual implementation)
         if (lowerCommand.matches(".*(battery|baterya).*")) {
-            return localize("I cannot check battery status yet.", languageCode);
+            String response = localize("I cannot check battery status yet.", languageCode);
+            memory.addTurn(command, response);
+            return response;
         }
 
         // Weather (requires internet)
