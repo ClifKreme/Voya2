@@ -95,7 +95,7 @@ public class CommandProcessor {
             );
         }
 
-        // Battery (placeholder - would need actual implementation)
+        // Battery (placeholder)
         if (lowerCommand.matches(".*(battery|baterya).*")) {
             String response = localize("I cannot check battery status yet.", languageCode);
             memory.addTurn(command, response);
