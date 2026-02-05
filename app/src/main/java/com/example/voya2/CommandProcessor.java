@@ -155,6 +155,41 @@ public class CommandProcessor {
 
             String languageName = languageNameFromCode(languageCode);
 
+            // Build messages array with conversation history
+            StringBuilder messagesJson = new StringBuilder();
+            messagesJson.append("[");
+
+            // System message
+            messagesJson.append("{\"role\": \"system\", \"content\": \"")
+                    .append("You are Voya, a Philippine voice assistant. ")
+                    .append("The user is speaking in ").append(languageName).append(". ")
+                    .append("Respond ONLY in ").append(languageName).append(". ")
+                    .append("Do NOT translate. Do NOT switch languages. ")
+                    .append("Use natural everyday words native speakers use. ")
+                    .append("Keep answers short (1–2 sentences). ")
+                    .append("Plain text only.\"},");
+
+            // Add recent conversation history for context
+            List<ConversationMemory.ConversationTurn> history = memory.getConversationHistory();
+            int startIndex = Math.max(0, history.size() - 3); // Last 3 turns
+
+            for (int i = startIndex; i < history.size(); i++) {
+                ConversationMemory.ConversationTurn turn = history.get(i);
+                messagesJson.append("{\"role\": \"user\", \"content\": \"")
+                        .append(escapeJson(turn.userInput))
+                        .append("\"},");
+                messagesJson.append("{\"role\": \"assistant\", \"content\": \"")
+                        .append(escapeJson(turn.assistantResponse))
+                        .append("\"},");
+            }
+
+            // Current question
+            messagesJson.append("{\"role\": \"user\", \"content\": \"")
+                    .append(escapeJson(question))
+                    .append("\"}");
+
+            messagesJson.append("]");
+
             String jsonBody = "{"
                     + "\"model\": \"deepseek-chat\","
                     + "\"messages\": ["
