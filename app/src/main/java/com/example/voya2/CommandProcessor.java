@@ -567,7 +567,7 @@ public class CommandProcessor {
         }
         return cleaned;
     }
-    
+
     private static String escapeJson(String text) {
         return text.replace("\\", "\\\\")
                 .replace("\"", "\\\"")
