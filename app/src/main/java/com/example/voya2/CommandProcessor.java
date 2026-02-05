@@ -149,7 +149,9 @@ public class CommandProcessor {
 
         // Name
         if (lowerCommand.matches(".*(your name|who are you|sino ka|sin-o ka).*")) {
-            return localize("I am Voya, your Philippine voice assistant.", languageCode);
+            String response = localize("I am Voya, your Philippine voice assistant.", languageCode);
+            memory.addTurn(command, response);
+            return response;
         }
 
         // Help
