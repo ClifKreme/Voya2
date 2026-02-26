@@ -282,6 +282,16 @@
                 } else if (selection.contains("chat")) {
                     return localize("Great! What would you like to talk about?", lang);
                 }
+            } else if ("ai_followup".equals(optionContext)) {
+                // User selected a follow-up option from AI
+                // Treat it as a new question to the AI
+                ConversationMemory memory = ConversationMemory.getInstance();
+                
+                if (isNetworkAvailable(context)) {
+                    return callDeepSeekAPI(selection, lang, memory);
+                } else {
+                    return localize("I need internet to answer that.", lang);
+                }
             }
 
             // Default response
@@ -331,7 +341,7 @@
                 StringBuilder messagesJson = new StringBuilder();
                 messagesJson.append("[");
 
-                // System message
+                // System message with follow-up instruction
                 messagesJson.append("{\"role\": \"system\", \"content\": \"")
                         .append("You are Voya, a Philippine voice assistant. ")
                         .append("The user is speaking in ").append(languageName).append(". ")
@@ -339,6 +349,10 @@
                         .append("Do NOT translate. Do NOT switch languages. ")
                         .append("Use natural everyday words native speakers use. ")
                         .append("Keep answers short (1–2 sentences). ")
+                        .append("After answering, if the topic is complex or has related subtopics, ")
+                        .append("suggest 2-3 follow-up options by saying: ")
+                        .append("'If you want, I can also explain: [option 1], [option 2], or [option 3].' ")
+                        .append("Make options specific and relevant to what you just explained. ")
                         .append("Plain text only.\"},");
 
                 // Add recent conversation history for context
@@ -365,8 +379,8 @@
                 String jsonBody = "{"
                         + "\"model\": \"deepseek-chat\","
                         + "\"messages\": " + messagesJson.toString() + ","
-                        + "\"max_tokens\": 180,"
-                        + "\"temperature\": 0.6"
+                        + "\"max_tokens\": 250,"  // Increased for follow-up options
+                        + "\"temperature\": 0.7"  // Slightly higher for more creative suggestions
                         + "}";
 
                 Request request = new Request.Builder()
@@ -381,7 +395,12 @@
                 if (response.isSuccessful() && response.body() != null) {
                     String body = response.body().string();
                     response.close();
-                    return parseAnswer(body);
+                    String answer = parseAnswer(body);
+                    
+                    // Extract and set follow-up options if present
+                    extractAndSetOptions(answer, memory);
+                    
+                    return answer;
                 } else {
                     Log.e(TAG, "API error: " + response.code());
                     response.close();
@@ -408,6 +427,58 @@
                         "Sorry, something went wrong.",
                         languageCode
                 );
+            }
+        }
+        
+        // =======================
+        // EXTRACT FOLLOW-UP OPTIONS
+        // =======================
+        private static void extractAndSetOptions(String response, ConversationMemory memory) {
+            // Look for follow-up options pattern
+            // Pattern: "If you want, I can also explain: [option1], [option2], or [option3]"
+            
+            if (response == null || !response.toLowerCase().contains("if you want")) {
+                return;
+            }
+            
+            try {
+                // Find the options part
+                String lowerResponse = response.toLowerCase();
+                int startIdx = lowerResponse.indexOf("if you want");
+                
+                if (startIdx == -1) return;
+                
+                String optionsPart = response.substring(startIdx);
+                
+                // Extract options between colons and periods
+                int colonIdx = optionsPart.indexOf(":");
+                if (colonIdx == -1) return;
+                
+                String optionsText = optionsPart.substring(colonIdx + 1).trim();
+                
+                // Remove trailing period or question mark
+                optionsText = optionsText.replaceAll("[.?!]$", "").trim();
+                
+                // Split by common delimiters
+                String[] rawOptions = optionsText.split(",\\s*or\\s*|,\\s*|\\s+or\\s+");
+                
+                List<String> cleanOptions = new ArrayList<>();
+                for (String option : rawOptions) {
+                    String cleaned = option.trim();
+                    if (!cleaned.isEmpty() && cleaned.length() > 3) {
+                        // Capitalize first letter
+                        cleaned = cleaned.substring(0, 1).toUpperCase() + cleaned.substring(1);
+                        cleanOptions.add(cleaned);
+                    }
+                }
+                
+                if (cleanOptions.size() >= 2) {
+                    memory.setOptions("ai_followup", cleanOptions);
+                    Log.d(TAG, "Set " + cleanOptions.size() + " follow-up options");
+                }
+                
+            } catch (Exception e) {
+                Log.e(TAG, "Error extracting options", e);
             }
         }
 

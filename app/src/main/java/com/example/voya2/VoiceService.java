@@ -129,6 +129,9 @@ public class VoiceService extends Service {
                 setPhilippineTtsLanguage("en-PH");
                 tts.setSpeechRate(0.9f);
                 tts.setPitch(1.0f);
+                
+                // Log available languages for debugging
+                logAvailableTtsLanguages();
 
                 tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                     @Override
@@ -164,6 +167,22 @@ public class VoiceService extends Service {
                 Log.e(TAG, "TTS initialization failed");
             }
         });
+    }
+    
+    private void logAvailableTtsLanguages() {
+        if (tts == null) return;
+        
+        Log.d(TAG, "=== Available TTS Languages ===");
+        
+        String[] testLanguages = {"en-PH", "en-US", "fil-PH", "tl-PH", "ceb-PH", "hil-PH"};
+        
+        for (String langCode : testLanguages) {
+            Locale locale = Locale.forLanguageTag(langCode);
+            int result = tts.isLanguageAvailable(locale);
+            Log.d(TAG, langCode + ": " + getTtsResultText(result));
+        }
+        
+        Log.d(TAG, "==============================");
     }
 
     private void speak(String text) {
@@ -713,12 +732,68 @@ public class VoiceService extends Service {
     private void setPhilippineTtsLanguage(String langCode) {
         if (tts == null) return;
 
-        Locale locale = Locale.forLanguageTag(langCode);
-        int result = tts.setLanguage(locale);
+        Locale targetLocale = Locale.forLanguageTag(langCode);
+        int result = tts.setLanguage(targetLocale);
+
+        // Log the result for debugging
+        Log.d(TAG, "Attempting to set TTS language: " + langCode + " - Result: " + getTtsResultText(result));
 
         if (result == TextToSpeech.LANG_MISSING_DATA ||
             result == TextToSpeech.LANG_NOT_SUPPORTED) {
+            
+            // Try fallback languages based on the requested language
+            if (langCode.startsWith("fil") || langCode.startsWith("tl")) {
+                // Filipino/Tagalog - try fil-PH, then tl-PH, then en-PH
+                if (trySetLanguage("fil-PH") || trySetLanguage("tl-PH") || trySetLanguage("en-PH")) {
+                    return;
+                }
+            } else if (langCode.startsWith("ceb")) {
+                // Cebuano - try ceb-PH, then fil-PH, then en-PH
+                if (trySetLanguage("ceb-PH") || trySetLanguage("fil-PH") || trySetLanguage("en-PH")) {
+                    return;
+                }
+            } else if (langCode.startsWith("hil")) {
+                // Hiligaynon - try hil-PH, then fil-PH, then en-PH
+                if (trySetLanguage("hil-PH") || trySetLanguage("fil-PH") || trySetLanguage("en-PH")) {
+                    return;
+                }
+            }
+            
+            // Final fallback to English Philippines
             tts.setLanguage(Locale.forLanguageTag("en-PH"));
+            Log.d(TAG, "Using fallback: en-PH");
+        }
+    }
+    
+    private boolean trySetLanguage(String langCode) {
+        if (tts == null) return false;
+        
+        Locale locale = Locale.forLanguageTag(langCode);
+        int result = tts.setLanguage(locale);
+        
+        if (result != TextToSpeech.LANG_MISSING_DATA && 
+            result != TextToSpeech.LANG_NOT_SUPPORTED) {
+            Log.d(TAG, "Successfully set TTS language: " + langCode);
+            return true;
+        }
+        
+        return false;
+    }
+    
+    private String getTtsResultText(int result) {
+        switch (result) {
+            case TextToSpeech.LANG_AVAILABLE:
+                return "LANG_AVAILABLE";
+            case TextToSpeech.LANG_COUNTRY_AVAILABLE:
+                return "LANG_COUNTRY_AVAILABLE";
+            case TextToSpeech.LANG_COUNTRY_VAR_AVAILABLE:
+                return "LANG_COUNTRY_VAR_AVAILABLE";
+            case TextToSpeech.LANG_MISSING_DATA:
+                return "LANG_MISSING_DATA";
+            case TextToSpeech.LANG_NOT_SUPPORTED:
+                return "LANG_NOT_SUPPORTED";
+            default:
+                return "UNKNOWN: " + result;
         }
     }
 

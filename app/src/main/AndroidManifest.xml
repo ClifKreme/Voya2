@@ -51,7 +51,6 @@
             android:theme="@style/Theme.AppCompat.NoActionBar"
             />
 
-
         <service
             android:name=".VoiceService"
             android:enabled="true"
@@ -72,3 +71,4 @@
     </application>
 
 </manifest>
+
